@@ -1,0 +1,32 @@
+# Рабочий процесс (workflow) — автоматизация по событиям репозитория.
+# Файл лежит в .github/workflows/; имя файла произвольное, расширение .yml/.yaml.
+name: Go
+
+# События (events): при пуше в main и при любом PR, целевой веткой которого может стать main.
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  # Задание (job): выполняется на одном раннере (изолированная ВМ).
+  # Несколько jobs без зависимостей могли бы идти параллельно; здесь одно задание.
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      # Шаг: готовое действие (action) — клонирование репозитория на раннер.
+      - uses: actions/checkout@v4
+
+      # Шаг: action setup-go — устанавливает указанную версию Go в PATH.
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: "1.22"
+
+      # Шаг: произвольная shell-команда на том же раннере (уже есть checkout и Go).
+      - name: Build
+        run: go build -v ./...
+
+      - name: Test
+        run: go test -v ./...
